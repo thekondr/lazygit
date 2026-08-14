@@ -96,7 +96,7 @@ func (b *Branch) HasUpstreamRemote() bool {
 	return b.UpstreamRemote != ""
 }
 
-func (b *Branch) RemoteBranch() *RemoteBranch {
+func (b *Branch) RemoteBranchForPush() *RemoteBranch {
 	var remote string
 	if b.PushRemote != "" {
 		remote = b.PushRemote
