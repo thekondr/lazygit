@@ -452,6 +452,14 @@ func (self *BranchesController) handleCreatePullRequest(selectedBranch *models.B
 	if !selectedBranch.HasUpstreamRemote() {
 		return errors.New(self.c.Tr.PullRequestNoUpstream)
 	}
+	// TODO(Vadim): should pass remote to create pull request
+	if selectedBranch.PushRemote != "" && selectedBranch.PushRemote != selectedBranch.UpstreamRemote ||
+		selectedBranch.PushBranch != "" && selectedBranch.PushBranch != selectedBranch.UpstreamBranch {
+		// TODO(Vadim): handle different remotes with the same branch
+		if selectedBranch.PushBranch != "" {
+			return self.createPullRequest(selectedBranch.PushBranch, selectedBranch.UpstreamBranch)
+		}
+	}
 	return self.createPullRequest(selectedBranch.UpstreamBranch, "")
 }
 
