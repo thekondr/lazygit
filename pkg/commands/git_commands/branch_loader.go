@@ -30,6 +30,8 @@ import (
 
 type BranchLoaderConfigCommands interface {
 	Branches(cmd oscommands.ICmdObjBuilder) map[string]*BranchConfig
+	GetRemotePushDefault() string
+	GetPushToCurrent() bool
 }
 
 type BranchInfo struct {
@@ -119,12 +121,25 @@ func (self *BranchLoader) Load(reflogCommits []*models.Commit,
 	}
 
 	configBranches := self.config.Branches(self.cmd)
+	pushDefault := self.config.GetRemotePushDefault()
+	pushToCurrent := self.config.GetPushToCurrent()
 
 	for _, branch := range branches {
 		match := configBranches[branch.Name]
 		if match != nil {
 			branch.UpstreamRemote = match.Remote
 			branch.UpstreamBranch = match.Merge
+
+			// https://git-scm.com/docs/git-config#Documentation/git-config.txt-remotepushDefault
+			if match.PushRemote != "" {
+				branch.PushRemote = match.PushRemote
+			} else if pushDefault != "" {
+				branch.PushRemote = pushDefault
+			}
+
+			if pushToCurrent {
+				branch.PushBranch = branch.Name
+			}
 		}
 
 		// If the branch already existed, take over its BehindBaseBranch value

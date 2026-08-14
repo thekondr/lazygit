@@ -31,6 +31,8 @@ type Branch struct {
 	// 'git@github.com:tiwood/lazygit.git'
 	UpstreamRemote string
 	UpstreamBranch string
+	PushRemote     string
+	PushBranch     string
 	// subject line in commit message
 	Subject string
 	// commit hash

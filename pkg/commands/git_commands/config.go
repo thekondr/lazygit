@@ -11,8 +11,9 @@ import (
 
 // BranchConfig holds the tracking configuration for a branch.
 type BranchConfig struct {
-	Remote string
-	Merge  string // short ref name of upstream branch
+	Remote     string
+	PushRemote string
+	Merge      string // short ref name of upstream branch
 }
 
 type ConfigCommands struct {
@@ -67,6 +68,10 @@ func (self *ConfigCommands) GetRemoteURL() string {
 	return self.gitConfig.Get("remote.origin.url")
 }
 
+func (self *ConfigCommands) GetRemotePushDefault() string {
+	return self.gitConfig.Get("remote.pushDefault")
+}
+
 func (self *ConfigCommands) GetShowUntrackedFiles() string {
 	return self.gitConfig.Get("status.showUntrackedFiles")
 }
@@ -106,6 +111,8 @@ func (self *ConfigCommands) Branches(cmd oscommands.ICmdObjBuilder) map[string]*
 		switch configKey {
 		case "remote":
 			result[branchName].Remote = value
+		case "pushRemote":
+			result[branchName].PushRemote = value
 		case "merge":
 			result[branchName].Merge = strings.TrimPrefix(value, "refs/heads/")
 		}
