@@ -91,6 +91,7 @@ func TestObtainBranch(t *testing.T) {
 			expectedBranch: &models.Branch{
 				Name:          "a_branch",
 				UpstreamGone:  true,
+				PushGone:      true,
 				AheadForPull:  "?",
 				BehindForPull: "?",
 				AheadForPush:  "?",

@@ -123,12 +123,13 @@ func (self *BranchesHelper) ConfirmLocalAndRemoteDelete(branches []*models.Branc
 
 	var prompt string
 	if len(branches) == 1 {
+		remoteBranch := branches[0].RemoteBranch()
 		prompt = utils.ResolvePlaceholderString(
 			self.c.Tr.DeleteLocalAndRemoteBranchPrompt,
 			map[string]string{
 				"localBranchName":  branches[0].Name,
-				"remoteBranchName": branches[0].UpstreamBranch,
-				"remoteName":       branches[0].UpstreamRemote,
+				"remoteBranchName": remoteBranch.Name,
+				"remoteName":       remoteBranch.RemoteName,
 			},
 		)
 	} else {
@@ -303,7 +304,7 @@ func (self *BranchesHelper) doDeleteLocalAndRemoteBranches(task gocui.Task, bran
 	// Delete the remote branches first so that we keep the local ones
 	// in case of failure
 	remoteBranches := lo.Map(branches, func(branch *models.Branch, _ int) *models.RemoteBranch {
-		return &models.RemoteBranch{Name: branch.UpstreamBranch, RemoteName: branch.UpstreamRemote}
+		return branch.RemoteBranch()
 	})
 	if err := self.deleteRemoteBranches(remoteBranches, task); err != nil {
 		return err

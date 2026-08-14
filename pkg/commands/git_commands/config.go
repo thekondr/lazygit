@@ -111,7 +111,7 @@ func (self *ConfigCommands) Branches(cmd oscommands.ICmdObjBuilder) map[string]*
 		switch configKey {
 		case "remote":
 			result[branchName].Remote = value
-		case "pushRemote":
+		case "pushremote":
 			result[branchName].PushRemote = value
 		case "merge":
 			result[branchName].Merge = strings.TrimPrefix(value, "refs/heads/")

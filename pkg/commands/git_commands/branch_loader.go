@@ -455,7 +455,7 @@ func obtainBranch(split []string, storeCommitDateAsRecency bool) *models.Branch 
 
 	name := strings.TrimPrefix(fullName, "heads/")
 	aheadForPull, behindForPull, gone := parseUpstreamInfo(upstreamName, track)
-	aheadForPush, behindForPush, _ := parseUpstreamInfo(upstreamName, pushTrack)
+	aheadForPush, behindForPush, pushGone := parseUpstreamInfo(upstreamName, pushTrack)
 
 	recency := ""
 	if storeCommitDateAsRecency {
@@ -472,6 +472,7 @@ func obtainBranch(split []string, storeCommitDateAsRecency bool) *models.Branch 
 		AheadForPush:  aheadForPush,
 		BehindForPush: behindForPush,
 		UpstreamGone:  gone,
+		PushGone:      pushGone,
 		Head:          headMarker == "*",
 		Subject:       subject,
 		CommitHash:    commitHash,

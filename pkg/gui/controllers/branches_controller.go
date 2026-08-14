@@ -579,7 +579,7 @@ func (self *BranchesController) localDelete(branches []*models.Branch) error {
 
 func (self *BranchesController) remoteDelete(branches []*models.Branch) error {
 	remoteBranches := lo.Map(branches, func(branch *models.Branch, _ int) *models.RemoteBranch {
-		return &models.RemoteBranch{Name: branch.UpstreamBranch, RemoteName: branch.UpstreamRemote}
+		return branch.RemoteBranch()
 	})
 	return self.c.Helpers().BranchesHelper.ConfirmDeleteRemote(remoteBranches, false)
 }
@@ -593,8 +593,22 @@ func (self *BranchesController) delete(branches []*models.Branch) error {
 	isBranchCheckedOut := lo.SomeBy(branches, func(branch *models.Branch) bool {
 		return checkedOutBranch.Name == branch.Name
 	})
-	hasUpstream := lo.EveryBy(branches, func(branch *models.Branch) bool {
-		return branch.HasUpstreamRemote() && !branch.UpstreamGone
+	hasRemote := lo.EveryBy(branches, func(branch *models.Branch) bool {
+		var remoteGone bool
+		var remote string
+		if branch.PushRemote != "" || branch.PushBranch != "" {
+			remoteGone = branch.PushGone
+
+			if branch.PushRemote != "" {
+				remote = branch.PushRemote
+			} else {
+				remote = branch.UpstreamRemote
+			}
+		} else {
+			remote = branch.UpstreamRemote
+			remoteGone = branch.UpstreamGone
+		}
+		return remote != "" && !remoteGone
 	})
 
 	localDeleteItem := &types.MenuItem{
@@ -615,7 +629,7 @@ func (self *BranchesController) delete(branches []*models.Branch) error {
 			return self.remoteDelete(branches)
 		},
 	}
-	if !hasUpstream {
+	if !hasRemote {
 		remoteDeleteItem.DisabledReason = &types.DisabledReason{
 			Text: lo.Ternary(len(branches) > 1, self.c.Tr.UpstreamsNotSetError, self.c.Tr.UpstreamNotSetError),
 		}
@@ -630,7 +644,7 @@ func (self *BranchesController) delete(branches []*models.Branch) error {
 	}
 	if isBranchCheckedOut {
 		deleteBothItem.DisabledReason = &types.DisabledReason{Text: self.c.Tr.CantDeleteCheckOutBranch}
-	} else if !hasUpstream {
+	} else if !hasRemote {
 		deleteBothItem.DisabledReason = &types.DisabledReason{
 			Text: lo.Ternary(len(branches) > 1, self.c.Tr.UpstreamsNotSetError, self.c.Tr.UpstreamNotSetError),
 		}

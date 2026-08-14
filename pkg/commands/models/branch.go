@@ -23,6 +23,7 @@ type Branch struct {
 	BehindForPush string
 	// whether the remote branch is 'gone' i.e. we're tracking a remote branch that has been deleted
 	UpstreamGone bool
+	PushGone     bool
 	// whether this is the current branch. Exactly one branch should have this be true
 	Head         bool
 	DetachedHead bool
@@ -93,6 +94,23 @@ func (b *Branch) Description() string {
 
 func (b *Branch) HasUpstreamRemote() bool {
 	return b.UpstreamRemote != ""
+}
+
+func (b *Branch) RemoteBranch() *RemoteBranch {
+	var remote string
+	if b.PushRemote != "" {
+		remote = b.PushRemote
+	} else {
+		remote = b.UpstreamRemote
+	}
+
+	var branch string
+	if b.PushBranch != "" {
+		branch = b.PushBranch
+	} else {
+		branch = b.UpstreamBranch
+	}
+	return &RemoteBranch{Name: branch, RemoteName: remote}
 }
 
 // we know that the remote branch is not stored locally based on our pushable/pullable
