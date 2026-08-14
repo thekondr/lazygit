@@ -362,7 +362,7 @@ func GenerateGithubPullRequestMap(
 	}
 
 	for _, branch := range branches {
-		if !branch.IsTrackingRemote() {
+		if !branch.HasUpstreamRemote() {
 			continue
 		}
 

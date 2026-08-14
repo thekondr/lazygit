@@ -91,18 +91,18 @@ func (b *Branch) Description() string {
 	return b.RefName()
 }
 
-func (b *Branch) IsTrackingRemote() bool {
+func (b *Branch) HasUpstreamRemote() bool {
 	return b.UpstreamRemote != ""
 }
 
 // we know that the remote branch is not stored locally based on our pushable/pullable
 // count being question marks.
 func (b *Branch) RemoteBranchStoredLocally() bool {
-	return b.IsTrackingRemote() && b.AheadForPull != "?" && b.BehindForPull != "?"
+	return b.HasUpstreamRemote() && b.AheadForPull != "?" && b.BehindForPull != "?"
 }
 
 func (b *Branch) RemoteBranchNotStoredLocally() bool {
-	return b.IsTrackingRemote() && b.AheadForPull == "?" && b.BehindForPull == "?"
+	return b.HasUpstreamRemote() && b.AheadForPull == "?" && b.BehindForPull == "?"
 }
 
 func (b *Branch) MatchesUpstream() bool {

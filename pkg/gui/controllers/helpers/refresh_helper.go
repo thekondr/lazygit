@@ -1751,7 +1751,7 @@ func (self *RefreshHelper) setGithubPullRequests(baseInfo *githubRemoteInfo, bra
 	}
 
 	trackingBranches := lo.Filter(branches, func(branch *models.Branch, _ int) bool {
-		return branch.IsTrackingRemote()
+		return branch.HasUpstreamRemote()
 	})
 	branchNames := lo.Map(trackingBranches, func(branch *models.Branch, _ int) string {
 		return branch.UpstreamBranch

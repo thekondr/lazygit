@@ -231,7 +231,7 @@ func BranchStatus(
 	}
 
 	result := ""
-	if branch.IsTrackingRemote() {
+	if branch.HasUpstreamRemote() {
 		if branch.UpstreamGone {
 			result = style.FgRed.Sprint(tr.UpstreamGone)
 		} else if branch.MatchesUpstream() {

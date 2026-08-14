@@ -165,7 +165,7 @@ func (self *WorktreesController) remove(worktree *models.Worktree) error {
 	}
 	if !branchFound {
 		removeWorktreeAndBothBranchesItem.DisabledReason = detachedReason
-	} else if !branch.IsTrackingRemote() || branch.UpstreamGone {
+	} else if !branch.HasUpstreamRemote() || branch.UpstreamGone {
 		removeWorktreeAndBothBranchesItem.DisabledReason = &types.DisabledReason{
 			Text: self.c.Tr.UpstreamNotSetError,
 		}

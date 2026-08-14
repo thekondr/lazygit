@@ -73,7 +73,7 @@ func (self *BranchesContext) GetDiffTerminals() []string {
 	branch := self.GetSelected()
 	if branch != nil {
 		names := []string{branch.ID()}
-		if branch.IsTrackingRemote() {
+		if branch.HasUpstreamRemote() {
 			names = append(names, branch.ID()+"@{u}")
 		}
 		return names

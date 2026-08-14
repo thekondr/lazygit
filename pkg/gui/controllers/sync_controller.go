@@ -88,7 +88,7 @@ func (self *SyncController) branchCheckedOut(f func(*models.Branch) error) func(
 
 func (self *SyncController) push(currentBranch *models.Branch) error {
 	// if we are behind our upstream branch we'll ask if the user wants to force push
-	if currentBranch.IsTrackingRemote() {
+	if currentBranch.HasUpstreamRemote() {
 		opts := pushOpts{remoteBranchStoredLocally: currentBranch.RemoteBranchStoredLocally()}
 		if currentBranch.IsBehindForPush() {
 			return self.requestToForcePush(currentBranch, opts)
@@ -119,7 +119,7 @@ func (self *SyncController) pull(currentBranch *models.Branch) error {
 	action := self.c.Tr.Actions.Pull
 
 	// if we have no upstream branch we need to set that first
-	if !currentBranch.IsTrackingRemote() {
+	if !currentBranch.HasUpstreamRemote() {
 		return self.c.Helpers().Upstream.PromptForUpstreamWithInitialContent(currentBranch, func(upstream string) error {
 			if err := self.setCurrentBranchUpstream(upstream); err != nil {
 				return err

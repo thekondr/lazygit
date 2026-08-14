@@ -371,7 +371,7 @@ func (self *BranchesController) viewUpstreamOptions(selectedBranch *models.Branc
 		Keys:    menuKey('r'),
 	}
 
-	if !selectedBranch.IsTrackingRemote() {
+	if !selectedBranch.HasUpstreamRemote() {
 		unsetUpstreamItem.DisabledReason = &types.DisabledReason{Text: self.c.Tr.UpstreamNotSetError}
 	}
 
@@ -449,7 +449,7 @@ func (self *BranchesController) promptToCheckoutWorktree(worktree *models.Worktr
 }
 
 func (self *BranchesController) handleCreatePullRequest(selectedBranch *models.Branch) error {
-	if !selectedBranch.IsTrackingRemote() {
+	if !selectedBranch.HasUpstreamRemote() {
 		return errors.New(self.c.Tr.PullRequestNoUpstream)
 	}
 	return self.createPullRequest(selectedBranch.UpstreamBranch, "")
@@ -586,7 +586,7 @@ func (self *BranchesController) delete(branches []*models.Branch) error {
 		return checkedOutBranch.Name == branch.Name
 	})
 	hasUpstream := lo.EveryBy(branches, func(branch *models.Branch) bool {
-		return branch.IsTrackingRemote() && !branch.UpstreamGone
+		return branch.HasUpstreamRemote() && !branch.UpstreamGone
 	})
 
 	localDeleteItem := &types.MenuItem{
@@ -656,7 +656,7 @@ func (self *BranchesController) rebase(branch *models.Branch) error {
 }
 
 func (self *BranchesController) fastForward(branch *models.Branch) error {
-	if !branch.IsTrackingRemote() {
+	if !branch.HasUpstreamRemote() {
 		return errors.New(self.c.Tr.FwdNoUpstream)
 	}
 	if !branch.RemoteBranchStoredLocally() {
@@ -768,7 +768,7 @@ func (self *BranchesController) rename(branch *models.Branch) error {
 	// I could do an explicit check here for whether the branch is tracking a remote branch
 	// but if we've selected it we'll already know that via Pullables and Pullables.
 	// Bit of a hack but I'm lazy.
-	return self.c.ConfirmIf(branch.IsTrackingRemote(), types.ConfirmOpts{
+	return self.c.ConfirmIf(branch.HasUpstreamRemote(), types.ConfirmOpts{
 		Title:         self.c.Tr.RenameBranch,
 		Prompt:        self.c.Tr.RenameBranchWarning,
 		HandleConfirm: promptForNewName,
@@ -797,7 +797,7 @@ func (self *BranchesController) createPullRequestMenu(selectedBranch *models.Bra
 			{
 				LabelColumns: fromToLabelColumns(branch.Name, self.c.Tr.SelectBranch),
 				OnPress: func() error {
-					if !branch.IsTrackingRemote() {
+					if !branch.HasUpstreamRemote() {
 						return errors.New(self.c.Tr.PullRequestNoUpstream)
 					}
 
@@ -828,7 +828,7 @@ func (self *BranchesController) createPullRequestMenu(selectedBranch *models.Bra
 			&types.MenuItem{
 				LabelColumns: fromToLabelColumns(checkedOutBranch.Name, selectedBranch.Name),
 				OnPress: func() error {
-					if !checkedOutBranch.IsTrackingRemote() || !selectedBranch.IsTrackingRemote() {
+					if !checkedOutBranch.HasUpstreamRemote() || !selectedBranch.HasUpstreamRemote() {
 						return errors.New(self.c.Tr.PullRequestNoUpstream)
 					}
 					return self.createPullRequest(checkedOutBranch.UpstreamBranch, selectedBranch.UpstreamBranch)
